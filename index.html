@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuesto y Proyección Financiera Anual (Modelo de Negocio y Tarifas)</title>
+    <!-- Tailwind CSS para diseño limpio, responsivo y profesional -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos financieros dinámicos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fuente Inter para estética editorial moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            900: '#0F172A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para sliders y scrollbars discretos en iframes de Canva */
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            outline: none;
+            transition: background 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563EB;
+            cursor: pointer;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #1D4ED8;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563EB;
+            cursor: pointer;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+        }
+
+        /* Estilo tabular para alineación perfecta de cifras financieras */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+
+    <!-- Contenedor Principal Optimizado para Diapositiva / Embed en Canva -->
+    <div class="max-w-7xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        
+        <!-- Cabecera Editorial y Controles de Escenario -->
+        <header class="bg-slate-900 text-white px-5 py-4 sm:px-7 sm:py-5 border-b border-slate-800">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-blue-400 mb-1">
+                        <span>Planificación Económica • Ejercicio Anual</span>
+                        <span class="text-slate-600">•</span>
+                        <span class="text-slate-300">Modelo B2C + B2B</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white">
+                        Presupuesto y Proyección Financiera Anual
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                        Modelo de Negocio, Estructura Diversificada de Costes y Tarifas de Suscripción
+                    </p>
+                </div>
+
+                <!-- Botones de Acción Rápida y Escenarios -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-scenario-realistic" type="button"
+                        class="px-3 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-sm cursor-pointer">
+                        Escenario Realista Recomendado
+                    </button>
+                    <button id="btn-scenario-breakeven" type="button"
+                        class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+                        Punto de Equilibrio (Break-Even)
+                    </button>
+                    <button id="btn-export-summary" type="button"
+                        class="px-3 py-2 text-xs font-medium rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        title="Copiar resumen ejecutivo al portapapeles">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                        <span>Copiar Resumen</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Barra de KPIs Ejecutivos Superiores -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50/70 border-b border-slate-200">
+            <!-- KPI 1: Ingresos Anuales -->
+            <div class="p-4 sm:px-6 sm:py-4">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Ingresos Anuales Estimados</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="kpi-revenue" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">0 €</span>
+                </div>
+                <p id="kpi-revenue-sub" class="text-xs text-slate-500 mt-1 tabular-nums">B2C: 0 € • B2B: 0 €</p>
+            </div>
+
+            <!-- KPI 2: Costes Anuales -->
+            <div class="p-4 sm:px-6 sm:py-4">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Costes Anuales Totales</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="kpi-costs" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">708.000 €</span>
+                </div>
+                <p id="kpi-costs-sub" class="text-xs text-slate-500 mt-1 tabular-nums">Base inicial: 640.000 € (+68.000 € ajuste)</p>
+            </div>
+
+            <!-- KPI 3: Balance Neto y Margen -->
+            <div class="p-4 sm:px-6 sm:py-4">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Resultado Neto (EBITDA)</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="kpi-net" class="text-xl sm:text-2xl font-bold text-emerald-600 tabular-nums">+0 €</span>
+                    <span id="kpi-margin-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 tabular-nums">0,0%</span>
+                </div>
+                <p id="kpi-net-sub" class="text-xs text-slate-500 mt-1">Margen operativo anual proyectado</p>
+            </div>
+
+            <!-- KPI 4: Punto de Equilibrio -->
+            <div class="p-4 sm:px-6 sm:py-4">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Punto de Equilibrio</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="kpi-breakeven-centers" class="text-xl sm:text-2xl font-bold text-blue-600 tabular-nums">0 centros</span>
+                </div>
+                <p id="kpi-breakeven-sub" class="text-xs text-slate-500 mt-1 tabular-nums">Con la base actual de usuarios B2C</p>
+            </div>
+        </section>
+
+        <!-- Navegación por Pestañas Limpia (Ideal para presentaciones en Canva) -->
+        <nav class="flex border-b border-slate-200 bg-white px-4 sm:px-6 overflow-x-auto" aria-label="Secciones del presupuesto">
+            <button type="button" data-tab="simulator"
+                class="tab-btn active py-3.5 px-4 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap transition-colors cursor-pointer">
+                1. Simulador Interactivo y Gráficos
+            </button>
+            <button type="button" data-tab="costs"
+                class="tab-btn py-3.5 px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors cursor-pointer">
+                2. Desglose Diversificado de Costes (Editable)
+            </button>
+            <button type="button" data-tab="pricing"
+                class="tab-btn py-3.5 px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors cursor-pointer">
+                3. Estructura de Tarifas y Planes Cliente
+            </button>
+        </nav>
+
+        <!-- CONTENIDO PESTAÑA 1: SIMULADOR INTERACTIVO Y GRÁFICOS -->
+        <main id="tab-simulator" class="tab-content p-4 sm:p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Columna Izquierda: Controles del Simulador (5 cols) -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- Bloque B2C: Clientes Individuales y Familias -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900">Cartera de Clientes Individuales (B2C)</h2>
+                                <p class="text-xs text-slate-500">Distribución activa por modalidad de pago</p>
+                            </div>
+                            <span id="total-b2c-users" class="text-xs font-semibold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-md tabular-nums">
+                                1.500 usuarios
+                            </span>
+                        </div>
+
+                        <div class="space-y-4 mt-4">
+                            <!-- Slider Plan Mensual -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <label for="input-monthly" class="font-medium text-slate-700">Plan Mensual (15 €/mes • 180 €/año)</label>
+                                    <span class="font-semibold text-slate-900 tabular-nums"><span id="val-monthly">450</span> usuarios</span>
+                                </div>
+                                <input type="range" id="input-monthly" min="0" max="3000" step="10" value="450">
+                            </div>
+
+                            <!-- Slider Plan Trimestral -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <label for="input-quarterly" class="font-medium text-slate-700">Plan Trimestral (40 €/trim • 160 €/año)</label>
+                                    <span class="font-semibold text-slate-900 tabular-nums"><span id="val-quarterly">550</span> usuarios</span>
+                                </div>
+                                <input type="range" id="input-quarterly" min="0" max="3000" step="10" value="550">
+                            </div>
+
+                            <!-- Slider Plan Anual Subvencionado -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <label for="input-annual" class="font-medium text-slate-700">Plan Anual Subvencionado (150 €/año)</label>
+                                    <span class="font-semibold text-slate-900 tabular-nums"><span id="val-annual">800</span> usuarios</span>
+                                </div>
+                                <input type="range" id="input-annual" min="0" max="3000" step="10" value="800">
+                            </div>
+
+                            <!-- Slider Porcentaje Pack Familias -->
+                            <div class="pt-3 border-t border-slate-200">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <label for="input-family-pct" class="font-medium text-slate-700">
+                                        Adhesión Pack Familias <span class="text-emerald-700 font-semibold">(-15% dto.)</span>
+                                    </label>
+                                    <span class="font-semibold text-blue-700 tabular-nums"><span id="val-family-pct">30</span>% (<span id="val-family-count">540</span> u.)</span>
+                                </div>
+                                <input type="range" id="input-family-pct" min="0" max="100" step="5" value="30">
+                                <p class="text-[11px] text-slate-500 mt-1">
+                                    Impacto anual del descuento familiar: <span id="val-family-discount-eur" class="font-medium text-slate-700 tabular-nums">-12.780 €</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloque B2B: Centros e Instituciones -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900">Licencias Centros e Instituciones (B2B)</h2>
+                                <p class="text-xs text-slate-500">Cuota institucional fija: 5.000 €/año por centro</p>
+                            </div>
+                            <span id="val-centers-revenue" class="text-xs font-semibold bg-slate-200 text-slate-800 px-2.5 py-1 rounded-md tabular-nums">
+                                475.000 €
+                            </span>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="flex justify-between text-xs mb-1">
+                                <label for="input-centers" class="font-medium text-slate-700">Centros activos contratados</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="num-centers" min="0" max="250" value="95"
+                                        class="w-16 text-right text-xs font-semibold bg-white border border-slate-300 rounded px-1.5 py-0.5 text-slate-900 tabular-nums focus:outline-none focus:border-blue-500">
+                                    <span class="text-slate-600">centros</span>
+                                </div>
+                            </div>
+                            <input type="range" id="input-centers" min="0" max="200" step="1" value="95">
+                        </div>
+                    </div>
+
+                    <!-- Nota de Viabilidad Financiera -->
+                    <div id="viability-banner" class="rounded-xl p-3.5 border text-xs leading-relaxed bg-emerald-50/80 border-emerald-200 text-emerald-900">
+                        <strong class="font-semibold block mb-0.5">Diagnóstico de Viabilidad:</strong>
+                        <span id="viability-text">Con esta combinación B2C + B2B, la empresa cubre el 100% de sus costes operativos realistas y genera margen positivo para reinversión.</span>
+                    </div>
+
+                </div>
+
+                <!-- Columna Derecha: Visualizaciones Gráficas (7 cols) -->
+                <div class="lg:col-span-7 flex flex-col gap-5">
+                    
+                    <!-- Gráfico Principal: Comparativa Ingresos vs Costes vs Resultado Neto -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex-1">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Balance Financiero Anual (Ingresos vs. Costes)</h3>
+                                <p class="text-xs text-slate-500">Comparativa agregada y resultado neto del ejercicio</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></span>Ingresos</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 inline-block"></span>Costes</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span>Resultado</span>
+                            </div>
+                        </div>
+                        <div class="relative h-56 sm:h-60 w-full">
+                            <canvas id="chart-balance"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Dos Gráficos Circulares: Estructura de Costes y Mix de Ingresos -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- Doughnut 1: Distribución de Costes -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4">
+                            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-1">Estructura de Costes</h3>
+                            <p class="text-[11px] text-slate-500 mb-3">Distribución porcentual por área operativa</p>
+                            <div class="relative h-44 w-full">
+                                <canvas id="chart-costs"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Doughnut 2: Mix de Ingresos -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4">
+                            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-1">Mix de Ingresos</h3>
+                            <p class="text-[11px] text-slate-500 mb-3">Origen B2C (Planes) vs. B2B (Centros)</p>
+                            <div class="relative h-44 w-full">
+                                <canvas id="chart-revenue-mix"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <!-- CONTENIDO PESTAÑA 2: DESGLOSE DIVERSIFICADO DE COSTES -->
+        <section id="tab-costs" class="tab-content hidden p-4 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Desglose Diversificado y Realista de Costes Operativos</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Ajuste técnico sobre el presupuesto base (640.000 €) para garantizar sostenibilidad operativa, captación comercial y cobertura legal.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-reset-costs" type="button"
+                        class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+                        Restaurar Valores Realistas (708.000 €)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla / Acordeón de Partidas de Coste Editables -->
+            <div class="space-y-4" id="cost-categories-container">
+                <!-- Las categorías se renderizan dinámicamente desde JS para permitir edición en vivo -->
+            </div>
+
+            <!-- Resumen Comparativo: Presupuesto Base vs Presupuesto Realista Ajustado -->
+            <div class="mt-6 bg-slate-900 text-white rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Consolidado Presupuestario Anual</p>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Dato inicial sin diversificar: <span class="font-semibold text-white tabular-nums">640.000 €/año</span> (App 10k + Infraestructura 120k + Equipo 500k + Publicidad 10k)
+                    </p>
+                </div>
+                <div class="text-left sm:text-right">
+                    <span class="text-xs text-slate-400 block">Total Costes Realistas Activos</span>
+                    <span id="costs-tab-total" class="text-2xl font-bold text-white tabular-nums">708.000 € / año</span>
+                    <span id="costs-tab-diff" class="text-xs text-amber-400 block tabular-nums">+68.000 € de refuerzo operativo</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTENIDO PESTAÑA 3: TARIFARIO Y MODELO DE INGRESOS -->
+        <section id="tab-pricing" class="tab-content hidden p-4 sm:p-6">
+            <div class="mb-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Estructura de Tarifas y Planes de Suscripción</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Esquema comercial híbrido: suscripciones recurrentes B2C con bonificación familiar (-15%) y licencias institucionales B2B.
+                </p>
+            </div>
+
+            <!-- Grid de 4 Tarjetas de Tarifas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                
+                <!-- Plan 1: Mensual -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white flex flex-col justify-between hover:border-slate-300 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Modalidad Flexible</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">B2C</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Plan Mensual</h3>
+                        <div class="mt-3 flex items-baseline gap-1">
+                            <span class="text-3xl font-bold text-slate-900 tabular-nums">15 €</span>
+                            <span class="text-xs text-slate-500">/ mes</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 tabular-nums">Equivalente anual: 180,00 €/año</p>
+
+                        <!-- Caja Pack Familias -->
+                        <div class="mt-4 p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                                <span>Con Pack Familias</span>
+                                <span>-15%</span>
+                            </div>
+                            <p class="text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">12,75 € / mes</p>
+                            <p class="text-[11px] text-emerald-800/80 tabular-nums">153,00 € facturados al año</p>
+                        </div>
+                    </div>
+
+                    <ul class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Sin compromiso de permanencia
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Acceso completo a la plataforma
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Soporte estándar incluido
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Plan 2: Trimestral -->
+                <div class="border border-slate-200 rounded-xl p-5 bg-white flex flex-col justify-between hover:border-slate-300 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Ahorro 11%</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700">B2C</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Plan Trimestral</h3>
+                        <div class="mt-3 flex items-baseline gap-1">
+                            <span class="text-3xl font-bold text-slate-900 tabular-nums">40 €</span>
+                            <span class="text-xs text-slate-500">/ trimestre</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 tabular-nums">Equivalente anual: 160,00 €/año (13,33 €/mes)</p>
+
+                        <!-- Caja Pack Familias -->
+                        <div class="mt-4 p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                                <span>Con Pack Familias</span>
+                                <span>-15%</span>
+                            </div>
+                            <p class="text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">34,00 € / trimestre</p>
+                            <p class="text-[11px] text-emerald-800/80 tabular-nums">136,00 € facturados al año</p>
+                        </div>
+                    </div>
+
+                    <ul class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Renovación cada 90 días
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Ahorro de 20 €/año frente a mensual
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Acumulable con Pack Familias
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Plan 3: Anual Subvencionado -->
+                <div class="border-2 border-blue-600 rounded-xl p-5 bg-blue-50/20 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-700">Ahorro 17% • Subvencionado</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-600 text-white">Recomendado</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Plan Anual (Subvenciones)</h3>
+                        <div class="mt-3 flex items-baseline gap-1">
+                            <span class="text-3xl font-bold text-slate-900 tabular-nums">150 €</span>
+                            <span class="text-xs text-slate-500">/ año</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 tabular-nums">Equivalente mensual: 12,50 €/mes</p>
+
+                        <!-- Caja Pack Familias -->
+                        <div class="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                            <div class="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                                <span>Con Pack Familias</span>
+                                <span>-15%</span>
+                            </div>
+                            <p class="text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">127,50 € / año</p>
+                            <p class="text-[11px] text-emerald-800/80 tabular-nums">10,63 €/mes (ahorro total 29%)</p>
+                        </div>
+                    </div>
+
+                    <ul class="mt-4 pt-4 border-t border-slate-200/70 space-y-2 text-xs text-slate-700">
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Elegible para bonos y subvenciones
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Máxima retención y flujo de caja inicial
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-600 font-bold">✓</span> Prioridad en talleres y recursos
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Plan 4: Centros e Instituciones B2B -->
+                <div class="border border-slate-800 rounded-xl p-5 bg-slate-900 text-white flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Licencia Institucional</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/10 text-slate-200">B2B</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">Centros y Entidades</h3>
+                        <div class="mt-3 flex items-baseline gap-1">
+                            <span class="text-3xl font-bold text-white tabular-nums">5.000 €</span>
+                            <span class="text-xs text-slate-400">/ año</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1 tabular-nums">Facturación anual por sede / centro</p>
+
+                        <!-- Caja Ventaja B2B -->
+                        <div class="mt-4 p-3 rounded-lg bg-white/5 border border-white/10">
+                            <div class="flex items-center justify-between text-xs font-semibold text-blue-300">
+                                <span>Motor de Rentabilidad</span>
+                                <span>Alto Margen</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                Cada centro contratado equivale en facturación anual a <strong class="text-white">~33 usuarios</strong> individuales.
+                            </p>
+                        </div>
+                    </div>
+
+                    <ul class="mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs text-slate-300">
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-400 font-bold">✓</span> Acceso multiusuario para personal y usuarios
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-400 font-bold">✓</span> Panel de gestión, analítica e informes
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-blue-400 font-bold">✓</span> Formación inicial y gestor dedicado
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Notificación Toast Discreta para Copiado / Escenarios -->
+    <div id="toast-notification"
+        class="fixed bottom-4 right-4 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2 z-50">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Resumen copiado al portapapeles</span>
+    </div>
+
+    <script>
+        /**
+         * ESTADO GLOBAL DEL MODELO FINANCIERO
+         * Contiene las tarifas oficiales, parámetros de simulación y desglose diversificado de costes.
+         */
+        const PRICING = {
+            monthlyAnnualized: 15 * 12,      // 180 € / año
+            quarterlyAnnualized: 40 * 4,     // 160 € / año
+            annualSubsidized: 150,           // 150 € / año
+            familyDiscountRate: 0.15,        // 15% de descuento sobre planes individuales
+            centerAnnual: 5000               // 5.000 € / año por centro
+        };
+
+        // Estructura diversificada de costes realistas (Total inicial: 708.000 € frente a 640.000 € base)
+        const DEFAULT_COSTS = [
+            {
+                id: 'tech',
+                name: 'Desarrollo y Mantenimiento Tecnológico (APP)',
+                baseOriginal: 10000,
+                description: 'Desarrollo inicial (10.000 €) ampliado con infraestructura cloud, ciberseguridad, licencias API y evolución evolutiva anual.',
+                color: '#2563EB',
+                items: [
+                    { id: 'app_init', label: 'Desarrollo base y despliegue plataforma (dato inicial)', annual: 10000 },
+                    { id: 'app_cloud', label: 'Servidores cloud, bases de datos y backups (1.000 €/mes)', annual: 12000 },
+                    { id: 'app_sec', label: 'Ciberseguridad, RGPD, mantenimiento y tiendas (500 €/mes)', annual: 6000 }
+                ]
+            },
+            {
+                id: 'infra',
+                name: 'Infraestructura Física y Operativa',
+                baseOriginal: 120000,
+                description: '10.000 €/mensuales (120.000 €/año) diversificados en espacios físicos, suministros y equipamiento operativo.',
+                color: '#0F172A',
+                items: [
+                    { id: 'infra_rent', label: 'Alquiler de sedes y espacios operativos (6.500 €/mes)', annual: 78000 },
+                    { id: 'infra_utils', label: 'Suministros, fibra óptica y telecomunicaciones (1.500 €/mes)', annual: 18000 },
+                    { id: 'infra_equip', label: 'Equipamiento informático, mobiliario y limpieza (2.000 €/mes)', annual: 24000 }
+                ]
+            },
+            {
+                id: 'staff',
+                name: 'Equipo de Profesionales (Nóminas y Seguridad Social)',
+                baseOriginal: 500000,
+                description: '500.000 €/anuales estructurados por áreas funcionales incluyendo coste empresa de Seguridad Social (~30%).',
+                color: '#475569',
+                items: [
+                    { id: 'staff_tech', label: 'Equipo Técnico y Especialistas (6 profesionales)', annual: 280000 },
+                    { id: 'staff_mgmt', label: 'Dirección Ejecutiva y Coordinación de Proyectos (2 perfiles)', annual: 90000 },
+                    { id: 'staff_ops', label: 'Atención al Cliente, Soporte y Operaciones (2 perfiles)', annual: 80000 },
+                    { id: 'staff_admin', label: 'Administración, Facturación y Cumplimiento (1 perfil)', annual: 50000 }
+                ]
+            },
+            {
+                id: 'marketing',
+                name: 'Marketing, Captación y Comercialización B2B',
+                baseOriginal: 10000,
+                description: 'Refuerzo realista sobre los 10.000 € iniciales para sostener la adquisición de usuarios B2C y cierre de acuerdos con centros.',
+                color: '#0284C7',
+                items: [
+                    { id: 'mkt_digital', label: 'Campañas digitales SEM, Social Ads y SEO (dato ampliado)', annual: 25000 },
+                    { id: 'mkt_b2b', label: 'Prospección comercial B2B y visitas a centros/instituciones', annual: 12000 },
+                    { id: 'mkt_events', label: 'Eventos sectoriales, jornadas y material corporativo', annual: 8000 }
+                ]
+            },
+            {
+                id: 'overhead',
+                name: 'Seguros, Gestoría y Fondo de Contingencia',
+                baseOriginal: 0,
+                description: 'Partida prudencial imprescindible en cualquier presupuesto auditado para cobertura legal, fiscal e imprevistos.',
+                color: '#64748B',
+                items: [
+                    { id: 'ovh_legal', label: 'Asesoría fiscal, laboral, contable y auditoría', annual: 6000 },
+                    { id: 'ovh_ins', label: 'Seguro de Responsabilidad Civil profesional y ciberriesgo', annual: 3000 },
+                    { id: 'ovh_buffer', label: 'Colchón de imprevistos y desviaciones operativas', annual: 6000 }
+                ]
+            }
+        ];
+
+        // Estado reactivo de la aplicación
+        let state = {
+            monthlyUsers: 450,
+            quarterlyUsers: 550,
+            annualUsers: 800,
+            familyPercent: 30,
+            centers: 95,
+            costs: JSON.parse(JSON.stringify(DEFAULT_COSTS))
+        };
+
+        // Instancias de Chart.js
+        let balanceChart = null;
+        let costsChart = null;
+        let revenueMixChart = null;
+
+        /**
+         * FORMATEADORES DE MONEDA Y NÚMEROS (ESPAÑA)
+         */
+        const formatEUR = (val) => {
+            return new Intl.NumberFormat('es-ES', {
+                style: 'currency',
+                currency: 'EUR',
+                maximumFractionDigits: 0
+            }).format(Math.round(val));
+        };
+
+        const formatNum = (val) => {
+            return new Intl.NumberFormat('es-ES', {
+                maximumFractionDigits: 0
+            }).format(Math.round(val));
+        };
+
+        /**
+         * CÁLCULOS FINANCIEROS PRINCIPALES
+         */
+        function calculateFinancials() {
+            const totalB2CUsers = state.monthlyUsers + state.quarterlyUsers + state.annualUsers;
+
+            // Ingresos brutos B2C antes de descuento familiar
+            const grossMonthlyRev = state.monthlyUsers * PRICING.monthlyAnnualized;
+            const grossQuarterlyRev = state.quarterlyUsers * PRICING.quarterlyAnnualized;
+            const grossAnnualRev = state.annualUsers * PRICING.annualSubsidized;
+            const grossB2CRev = grossMonthlyRev + grossQuarterlyRev + grossAnnualRev;
+
+            // Impacto del Pack Familias (-15% aplicado proporcionalmente al % de clientes familiares)
+            const familyRatio = state.familyPercent / 100;
+            const familyDiscountAmount = grossB2CRev * familyRatio * PRICING.familyDiscountRate;
+            const netB2CRev = grossB2CRev - familyDiscountAmount;
+
+            // Ingresos B2B Centros
+            const b2bRev = state.centers * PRICING.centerAnnual;
+
+            // Ingresos Totales
+            const totalRevenue = netB2CRev + b2bRev;
+
+            // Costes Totales y por categoría
+            let totalCosts = 0;
+            const categoryTotals = state.costs.map(cat => {
+                const sum = cat.items.reduce((acc, item) => acc + (Number(item.annual) || 0), 0);
+                totalCosts += sum;
+                return {
+                    id: cat.id,
+                    name: cat.name,
+                    shortName: cat.id === 'tech' ? 'App y Tech' :
+                               cat.id === 'infra' ? 'Infraestructura' :
+                               cat.id === 'staff' ? 'Profesionales' :
+                               cat.id === 'marketing' ? 'Marketing B2C/B2B' : 'Seguros/Conting.',
+                    total: sum,
+                    color: cat.color
+                };
+            });
+
+            // Resultado Neto y Margen
+            const netResult = totalRevenue - totalCosts;
+            const marginPct = totalRevenue > 0 ? (netResult / totalRevenue) * 100 : -100;
+
+            // Cálculo de Punto de Equilibrio (Centros necesarios dada la base B2C actual)
+            const remainingCostForB2B = Math.max(0, totalCosts - netB2CRev);
+            const breakEvenCenters = Math.ceil(remainingCostForB2B / PRICING.centerAnnual);
+
+            return {
+                totalB2CUsers,
+                grossB2CRev,
+                familyUsersCount: Math.round(totalB2CUsers * familyRatio),
+                familyDiscountAmount,
+                netB2CRev,
+                b2bRev,
+                totalRevenue,
+                totalCosts,
+                categoryTotals,
+                netResult,
+                marginPct,
+                breakEvenCenters
+            };
+        }
+
+        /**
+         * ACTUALIZACIÓN DE LA INTERFAZ Y KPIs
+         */
+        function updateUI() {
+            const data = calculateFinancials();
+
+            // 1. Actualizar etiquetas de sliders
+            document.getElementById('val-monthly').textContent = formatNum(state.monthlyUsers);
+            document.getElementById('val-quarterly').textContent = formatNum(state.quarterlyUsers);
+            document.getElementById('val-annual').textContent = formatNum(state.annualUsers);
+            document.getElementById('total-b2c-users').textContent = `${formatNum(data.totalB2CUsers)} usuarios`;
+
+            document.getElementById('val-family-pct').textContent = state.familyPercent;
+            document.getElementById('val-family-count').textContent = formatNum(data.familyUsersCount);
+            document.getElementById('val-family-discount-eur').textContent = `-${formatEUR(data.familyDiscountAmount)}`;
+
+            document.getElementById('input-centers').value = state.centers;
+            document.getElementById('num-centers').value = state.centers;
+            document.getElementById('val-centers-revenue').textContent = formatEUR(data.b2bRev);
+
+            // 2. Actualizar KPIs superiores
+            document.getElementById('kpi-revenue').textContent = formatEUR(data.totalRevenue);
+            document.getElementById('kpi-revenue-sub').textContent = `B2C: ${formatEUR(data.netB2CRev)} • B2B: ${formatEUR(data.b2bRev)}`;
+
+            document.getElementById('kpi-costs').textContent = formatEUR(data.totalCosts);
+            const diffFromInitial = data.totalCosts - 640000;
+            const signDiff = diffFromInitial >= 0 ? '+' : '';
+            document.getElementById('kpi-costs-sub').textContent = `Base inicial: 640.000 € (${signDiff}${formatEUR(diffFromInitial)} ajuste)`;
+
+            const netEl = document.getElementById('kpi-net');
+            const badgeEl = document.getElementById('kpi-margin-badge');
+            const bannerEl = document.getElementById('viability-banner');
+            const viabilityTextEl = document.getElementById('viability-text');
+
+            if (data.netResult >= 0) {
+                netEl.textContent = `+${formatEUR(data.netResult)}`;
+                netEl.className = 'text-xl sm:text-2xl font-bold text-emerald-600 tabular-nums';
+                badgeEl.textContent = `+${data.marginPct.toFixed(1)}%`;
+                badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 tabular-nums';
+
+                bannerEl.className = 'rounded-xl p-3.5 border text-xs leading-relaxed bg-emerald-50/80 border-emerald-200 text-emerald-950';
+                viabilityTextEl.textContent = `Operación rentable: los ingresos superan en ${formatEUR(data.netResult)} los costes anuales diversificados, generando un margen operativo del ${data.marginPct.toFixed(1)}%.`;
+            } else {
+                netEl.textContent = formatEUR(data.netResult);
+                netEl.className = 'text-xl sm:text-2xl font-bold text-red-600 tabular-nums';
+                badgeEl.textContent = `${data.marginPct.toFixed(1)}%`;
+                badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 tabular-nums';
+
+                const missingCenters = Math.ceil(Math.abs(data.netResult) / PRICING.centerAnnual);
+                bannerEl.className = 'rounded-xl p-3.5 border text-xs leading-relaxed bg-amber-50/90 border-amber-200 text-amber-950';
+                viabilityTextEl.textContent = `Déficit operativo de ${formatEUR(Math.abs(data.netResult))}. Para alcanzar el punto de equilibrio se necesitan aproximadamente ${missingCenters} centros adicionales (o incrementar la cartera anual B2C).`;
+            }
+
+            // KPI Punto de Equilibrio
+            document.getElementById('kpi-breakeven-centers').textContent = `${data.breakEvenCenters} centros`;
+            document.getElementById('kpi-breakeven-sub').textContent = `Con ${formatNum(data.totalB2CUsers)} usuarios B2C activos`;
+
+            // Totales en pestaña de costes
+            document.getElementById('costs-tab-total').textContent = `${formatEUR(data.totalCosts)} / año`;
+            document.getElementById('costs-tab-diff').textContent = `${signDiff}${formatEUR(diffFromInitial)} respecto al dato base sin diversificar`;
+
+            // 3. Actualizar Gráficos
+            updateCharts(data);
+        }
+
+        /**
+         * INICIALIZACIÓN Y ACTUALIZACIÓN DE GRÁFICOS (Chart.js)
+         */
+        function initCharts() {
+            Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+            Chart.defaults.color = '#64748B';
+
+            // 1. Gráfico de Barras: Ingresos vs Costes vs Resultado Neto
+            const ctxBalance = document.getElementById('chart-balance').getContext('2d');
+            balanceChart = new Chart(ctxBalance, {
+                type: 'bar',
+                data: {
+                    labels: ['Ingresos Anuales', 'Costes Operativos', 'Resultado Neto'],
+                    datasets: [{
+                        label: 'Euros (€)',
+                        data: [0, 0, 0],
+                        backgroundColor: ['#2563EB', '#334155', '#059669'],
+                        borderRadius: 6,
+                        barPercentage: 0.52
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            padding: 10,
+                            callbacks: {
+                                label: (ctx) => ` ${formatEUR(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#F1F5F9' },
+                            border: { display: false },
+                            ticks: {
+                                font: { size: 11 },
+                                callback: (val) => `${(val / 1000).toFixed(0)}k €`
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: { font: { size: 11, weight: '600' }, color: '#1E293B' }
+                        }
+                    }
+                }
+            });
+
+            // 2. Gráfico Circular: Distribución de Costes
+            const ctxCosts = document.getElementById('chart-costs').getContext('2d');
+            costsChart = new Chart(ctxCosts, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 10,
+                                padding: 8,
+                                font: { size: 10 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            callbacks: {
+                                label: (ctx) => {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((ctx.raw / total) * 100).toFixed(1) : 0;
+                                    return ` ${formatEUR(ctx.raw)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. Gráfico Circular: Mix de Ingresos (B2C vs B2B)
+            const ctxMix = document.getElementById('chart-revenue-mix').getContext('2d');
+            revenueMixChart = new Chart(ctxMix, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Clientes B2C', 'Centros B2B'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#3B82F6', '#0F172A'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 10,
+                                padding: 10,
+                                font: { size: 10 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            callbacks: {
+                                label: (ctx) => {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((ctx.raw / total) * 100).toFixed(1) : 0;
+                                    return ` ${formatEUR(ctx.raw)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts(data) {
+            if (!balanceChart || !costsChart || !revenueMixChart) return;
+
+            // Actualizar Balance
+            balanceChart.data.datasets[0].data = [
+                Math.round(data.totalRevenue),
+                Math.round(data.totalCosts),
+                Math.round(data.netResult)
+            ];
+            balanceChart.data.datasets[0].backgroundColor = [
+                '#2563EB',
+                '#334155',
+                data.netResult >= 0 ? '#059669' : '#DC2626'
+            ];
+            balanceChart.update('none');
+
+            // Actualizar Distribución de Costes
+            costsChart.data.labels = data.categoryTotals.map(c => c.shortName);
+            costsChart.data.datasets[0].data = data.categoryTotals.map(c => c.total);
+            costsChart.data.datasets[0].backgroundColor = data.categoryTotals.map(c => c.color);
+            costsChart.update('none');
+
+            // Actualizar Mix de Ingresos
+            revenueMixChart.data.datasets[0].data = [
+                Math.round(data.netB2CRev),
+                Math.round(data.b2bRev)
+            ];
+            revenueMixChart.update('none');
+        }
+
+        /**
+         * RENDERIZADO DE LA PESTAÑA 2: DESGLOSE DIVERSIFICADO DE COSTES EDITABLE
+         */
+        function renderCostBreakdown() {
+            const container = document.getElementById('cost-categories-container');
+            container.innerHTML = '';
+
+            state.costs.forEach((category, catIdx) => {
+                const catTotal = category.items.reduce((sum, i) => sum + (Number(i.annual) || 0), 0);
+                const monthlyAvg = catTotal / 12;
+
+                const card = document.createElement('div');
+                card.className = 'border border-slate-200 rounded-xl bg-white overflow-hidden';
+
+                let itemsHtml = category.items.map((item, itemIdx) => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 px-4 border-t border-slate-100 hover:bg-slate-50/70 transition-colors">
+                        <label for="cost-input-${catIdx}-${itemIdx}" class="text-xs text-slate-700 font-medium">
+                            ${item.label}
+                        </label>
+                        <div class="flex items-center gap-2 self-end sm:self-auto">
+                            <span class="text-[11px] text-slate-400 tabular-nums">(${formatEUR(item.annual / 12)}/mes)</span>
+                            <div class="relative flex items-center">
+                                <input type="number" id="cost-input-${catIdx}-${itemIdx}"
+                                    data-cat="${catIdx}" data-item="${itemIdx}"
+                                    value="${item.annual}" min="0" step="500"
+                                    class="cost-item-input w-28 text-right text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:border-blue-600">
+                                <span class="text-xs text-slate-500 ml-1.5">€/año</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="p-4 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-start gap-3">
+                            <span class="w-3 h-3 rounded-full mt-1 shrink-0" style="background-color: ${category.color}"></span>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm font-bold text-slate-900">${category.name}</h3>
+                                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 tabular-nums">
+                                        Dato base: ${formatEUR(category.baseOriginal)}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">${category.description}</p>
+                            </div>
+                        </div>
+                        <div class="text-left sm:text-right shrink-0 pl-6 sm:pl-0">
+                            <span id="cat-total-${catIdx}" class="text-base font-bold text-slate-900 tabular-nums block">${formatEUR(catTotal)}</span>
+                            <span id="cat-monthly-${catIdx}" class="text-[11px] text-slate-500 tabular-nums">${formatEUR(monthlyAvg)} / mes</span>
+                        </div>
+                    </div>
+                    <div>
+                        ${itemsHtml}
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Eventos de edición en vivo para cada partida
+            document.querySelectorAll('.cost-item-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const catIdx = Number(e.target.dataset.cat);
+                    const itemIdx = Number(e.target.dataset.item);
+                    const val = Math.max(0, Number(e.target.value) || 0);
+
+                    state.costs[catIdx].items[itemIdx].annual = val;
+
+                    // Actualizar cabecera de la categoría
+                    const newCatTotal = state.costs[catIdx].items.reduce((s, i) => s + (Number(i.annual) || 0), 0);
+                    document.getElementById(`cat-total-${catIdx}`).textContent = formatEUR(newCatTotal);
+                    document.getElementById(`cat-monthly-${catIdx}`).textContent = `${formatEUR(newCatTotal / 12)} / mes`;
+
+                    updateUI();
+                });
+            });
+        }
+
+        /**
+         * GESTIÓN DE PESTAÑAS Y ESCENARIOS PREDEFINIDOS
+         */
+        function setupInteractions() {
+            // Navegación por pestañas
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+
+                    tabBtns.forEach(b => {
+                        b.classList.remove('active', 'border-blue-600', 'text-blue-600', 'font-semibold');
+                        b.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                    });
+
+                    btn.classList.add('active', 'border-blue-600', 'text-blue-600', 'font-semibold');
+                    btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+
+                    tabContents.forEach(content => {
+                        if (content.id === `tab-${target}`) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // Sliders B2C
+            document.getElementById('input-monthly').addEventListener('input', (e) => {
+                state.monthlyUsers = Number(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('input-quarterly').addEventListener('input', (e) => {
+                state.quarterlyUsers = Number(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('input-annual').addEventListener('input', (e) => {
+                state.annualUsers = Number(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('input-family-pct').addEventListener('input', (e) => {
+                state.familyPercent = Number(e.target.value);
+                updateUI();
+            });
+
+            // Slider e Input numérico B2B Centros
+            document.getElementById('input-centers').addEventListener('input', (e) => {
+                state.centers = Number(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('num-centers').addEventListener('input', (e) => {
+                const val = Math.max(0, Math.min(500, Number(e.target.value) || 0));
+                state.centers = val;
+                updateUI();
+            });
+
+            // Botón: Escenario Realista Recomendado
+            document.getElementById('btn-scenario-realistic').addEventListener('click', () => {
+                state.monthlyUsers = 450;
+                state.quarterlyUsers = 550;
+                state.annualUsers = 800;
+                state.familyPercent = 30;
+                state.centers = 95;
+
+                syncSlidersWithState();
+                updateUI();
+                showToast('Escenario Realista Recomendado cargado (Beneficio neto equilibrado)');
+            });
+
+            // Botón: Escenario Punto de Equilibrio (Break-Even)
+            document.getElementById('btn-scenario-breakeven').addEventListener('click', () => {
+                state.monthlyUsers = 350;
+                state.quarterlyUsers = 400;
+                state.annualUsers = 550;
+                state.familyPercent = 25;
+
+                // Calculamos exactamente los centros necesarios para cubrir los costes activos
+                const temp = calculateFinancials();
+                const needed = Math.ceil(Math.max(0, temp.totalCosts - temp.netB2CRev) / PRICING.centerAnnual);
+                state.centers = needed;
+
+                syncSlidersWithState();
+                updateUI();
+                showToast(`Escenario Punto de Equilibrio aplicado (${needed} centros + 1.300 usuarios)`);
+            });
+
+            // Botón: Restaurar Costes Realistas
+            document.getElementById('btn-reset-costs').addEventListener('click', () => {
+                state.costs = JSON.parse(JSON.stringify(DEFAULT_COSTS));
+                renderCostBreakdown();
+                updateUI();
+                showToast('Partidas de costes restauradas a valores realistas (708.000 €)');
+            });
+
+            // Botón: Exportar / Copiar Resumen Ejecutivo
+            document.getElementById('btn-export-summary').addEventListener('click', copyExecutiveSummary);
+        }
+
+        function syncSlidersWithState() {
+            document.getElementById('input-monthly').value = state.monthlyUsers;
+            document.getElementById('input-quarterly').value = state.quarterlyUsers;
+            document.getElementById('input-annual').value = state.annualUsers;
+            document.getElementById('input-family-pct').value = state.familyPercent;
+            document.getElementById('input-centers').value = state.centers;
+            document.getElementById('num-centers').value = state.centers;
+        }
+
+        /**
+         * EXPORTACIÓN AL PORTAPAPELES (Compatible con iFrames y Canva)
+         */
+        function copyExecutiveSummary() {
+            const data = calculateFinancials();
+            const summaryText = [
+                'RESUMEN EJECUTIVO — PRESUPUESTO Y PROYECCIÓN FINANCIERA ANUAL',
+                '==============================================================',
+                `• Ingresos Anuales Estimados: ${formatEUR(data.totalRevenue)}`,
+                `   - Cartera B2C (${formatNum(data.totalB2CUsers)} usuarios, ${state.familyPercent}% Pack Familias): ${formatEUR(data.netB2CRev)}`,
+                `   - Licencias B2B (${state.centers} centros a 5.000 €/año): ${formatEUR(data.b2bRev)}`,
+                `• Costes Operativos Anuales (Diversificados): ${formatEUR(data.totalCosts)}`,
+                ...data.categoryTotals.map(c => `   - ${c.name}: ${formatEUR(c.total)}`),
+                `• Resultado Neto Anual (EBITDA): ${data.netResult >= 0 ? '+' : ''}${formatEUR(data.netResult)} (Margen: ${data.marginPct.toFixed(1)}%)`,
+                `• Punto de Equilibrio: ${data.breakEvenCenters} centros (manteniendo ${formatNum(data.totalB2CUsers)} usuarios B2C)`
+            ].join('\n');
+
+            // Método compatible con restricciones de permisos en iframes (Canva)
+            const textArea = document.createElement('textarea');
+            textArea.value = summaryText;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Resumen financiero copiado al portapapeles');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente');
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        // Arranque inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            renderCostBreakdown();
+            setupInteractions();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
